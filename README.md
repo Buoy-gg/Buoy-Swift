@@ -8,7 +8,8 @@ The package has these tools:
 - Impersonate, Image Overlay, Images, and Notifications.
 - Routes, Scenarios, Time Machine, Events, and Assets.
 - Clock, Lifecycle, Location, Permissions, Bench, Highlight, and Debug Borders.
-- Ask Buoy, with a model you set up.
+- Bug Links.
+- Ask Buoy. It uses Buoy's own AI, or a model you set up.
 
 It also shares app facts. It can use native controls. It has no tools for JavaScript stores, such as Redux or React Query.
 
@@ -56,7 +57,7 @@ You can still use your account key. Put it in `BUOY_LICENSE_KEY`, or pass it in 
 
 ## SwiftUI setup
 
-This minimal app starts Buoy before creating a test URLSession. It gates both startup and the overlay with the app's `DEBUG` compilation condition:
+This small app starts Buoy before it makes a test URLSession. It keeps Buoy behind `#if DEBUG`. Buoy adds its own window, and reads `BUOY_LICENSE_KEY` from the Run scheme:
 
 ```swift
 import Foundation
@@ -76,11 +77,7 @@ struct BuoyDemoApp: App {
 
     var body: some Scene {
         WindowGroup {
-            #if DEBUG
-            RequestCheckView().buoyDevTools()
-            #else
             RequestCheckView()
-            #endif
         }
     }
 }
@@ -127,7 +124,9 @@ If the request is absent, confirm that the button made a fresh request, the sess
 
 ## UIKit setup
 
-Call `Buoy.start(config)` early, on the main actor. Sign-in works the same way. Use the same `#if DEBUG` guard as the SwiftUI example. After you make your app window, install the overlay in its UIWindowScene:
+Call `Buoy.start(config)` early, on the main actor. Sign-in works the same way. Use the same `#if DEBUG` guard as the SwiftUI example. Buoy adds its window to your first app scene when it becomes active.
+
+To pick the scene yourself, call this in your scene delegate. Do it after you make your app window:
 
 ```swift
 #if DEBUG
@@ -135,7 +134,7 @@ Buoy.install(in: windowScene)
 #endif
 ```
 
-This fragment belongs in your existing scene delegate, where `windowScene` is the scene attached to your app window. The SwiftUI modifier and UIKit installer mount the same overlay; use the entry point appropriate to your app.
+Buoy shows on one scene only: the first one it is installed on. Set `config.headless = true` for no Buoy UI on the device. To set options like `userRole` in SwiftUI, add `.buoyDevTools(userRole: .internal)` to your root view.
 
 ## Desktop and physical devices
 
@@ -185,7 +184,7 @@ Select the Swift device in Desktop and repeat the request check. A device connec
 
 Network capture uses URLProtocol registration and hooks for default and ephemeral URLSession configurations. Install it before creating sessions or configurations that should be inspected. Libraries using those configurations can be captured; verify the actual client your app uses.
 
-WebSocket tasks are excluded from this interception path. Do not assume coverage for background sessions, WebKit networking, or other native transports. Body and history limits can affect the data available in a request detail or remote snapshot.
+WebSocket tasks are excluded from this interception path. Network's Sockets screen shows `URLSessionWebSocketTask` sockets instead. Do not assume coverage for background sessions, WebKit networking, or other native transports. Body and history limits can affect the data available in a request detail or remote snapshot.
 
 Response overrides can change app behavior. Test with a disposable request, check the matching rule, and disable the override when finished. A captured request does not by itself prove that the backend received it or accepted its effects.
 
@@ -268,11 +267,17 @@ including during initial account verification at startup.
 
 ### Time Machine
 
-The native tool captures UserDefaults and registered MMKV instances, preserving their value types. It supports previews, item exclusions and scopes, named restore points, duplication, and live restore. Restores save a safety point before writing enabled providers. Source switches persist across launches and apply to both capture and restore, including explicit source requests. Disabled sources remain untouched; their preview items are marked as not applied. Disabling Route also prevents navigation during restore.
+Time Machine saves UserDefaults and the MMKV stores you add. It keeps their value types. It also saves keychain keys you add. Keys that need Face ID or Touch ID are skipped. Buoy's own keys stay out of the saved data. MMKV stores set to read-only cannot be changed. MMKV buffers can be saved but cannot be restored.
 
-Register additional state with `BuoyTimeMachine.registerProvider(BuoySnapshotProvider(...))`. A provider returns keyed `BuoySnapshotItem` values and implements `restoreItem`; a nil payload means remove that item. Payloads must be JSON compatible. Provider capture failures abort the operation before restoration starts. Restore failures appear in the per-source outcome.
+You can name, copy, and scope your restore points. The preview groups changes by source and lets you search. You can skip whole groups or single items. Source switches stay set when the app next starts. Sources turned off are skipped on save and normal restore. This holds even when you ask for them by name. Their preview rows show that they will not apply. Turn Route off to skip route saves and restores.
 
-Time Machine has `captureBaseline` and `wipeAll`. To reload, add `Buoy.setReloadHandler(...)` in your app. It can save Keychain keys that you set up. It skips keys that need a face or fingerprint check. It skips Buoy's own keys too. The floating bar supports capture, point selection, live restore, and a ten-second Undo action. RN's full preview grouping and filtering workflow is still pending.
+The tool has 13 MCP actions. These include `captureBaseline` and `wipeAll`. A fresh-install point clears app data when you use it. Wipe All does the same without a saved point. Both call each source's `clear` hook, even when turned off. Buoy keys stay safe. So do keys that need Face ID or Touch ID.
+
+Use `BuoyTimeMachine.setReloadHandler` to reset your app's root and stores. Reload, Wipe All, and reload restores use this hook. Without the hook, no app reload takes place. In reload mode, restores write the saved Storage data. In live mode, they also write the other sources.
+
+Use the bar to save, pick, and load points. The bar saves a safety point before a restore. Undo uses that point for ten seconds. Other restores skip this safety point by default.
+
+Add app state with `BuoyTimeMachine.registerProvider(BuoySnapshotProvider(...))`. Each source gives back keys with `BuoySnapshotItem` values. Its `restoreItem` writes each item back. A nil payload means delete that key. Payloads must work as JSON. A source that fails to save gets a warning. The other sources can still be saved. Each source lists its restore errors.
 
 ### Events
 

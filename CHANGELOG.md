@@ -1,5 +1,61 @@
 # Changelog
 
+## 0.1.18 (beta)
+
+- Big data no longer freezes Buoy's tools.
+- Events with 20,000 rows and Routes with 5,000 used to freeze. Now they open in less than 0.6 seconds.
+- Console: one 10 MB log took 9.8 seconds. Now it takes 0.23 seconds. A log keeps its first 4 KB, and Console keeps 4 MB in all.
+- Storage: removing 10,000 keys took over 65 seconds. Now it takes 4.8 seconds. Storage history keeps 32 KB of each value and 8 MB in all.
+- Time Machine: 200 saves took 12 seconds and 1.2 GB. Now they open in half a second.
+- Images: a data: link over 4 KB shows in short form. Images over 2048 px or 8 MB get an HD badge.
+- Long lists show one page at a time, with a Show more button. Desktop gets 2 MB of each tool at most.
+- Ask Buoy: a tool result over 4 million letters turns into a short note. The model can then ask for a small part. This matches React Native.
+- Database: a big table froze the app for 20 to 30 seconds. Now a cell shows its first 1,000 letters. A page holds 50 rows and 25 columns, and 1.5 MB at most.
+- Tap Send right as a bug report ends, and it sends now. Before, that tap could get the old answer back. Then the bug did not send.
+- First part of the Memory Leaks tool. It finds things that stay alive after a screen goes away. It uses the same rules as React Native. Desktop and the MCP can call its six actions. Each one needs Pro and a dev build. It can't watch screens yet. So `Buoy.start` does not turn it on.
+- New Sentry tool. It comes inside Buoy. Set two hooks where you start Sentry. Then call `BuoySentry.register()`. Buoy counts each envelope, event and lost event. It hides secrets in the copy it keeps. Open SENTRY in the Buoy menu to see the rows. Desktop and the MCP see the same data as on React Native.
+- Sentry now looks for private data in what your app sends. It finds emails, tokens, card numbers, phone numbers and map spots. The SENTRY panel lists each one and where it is. It never keeps the full value. It skips a secret field that is blank or `[Filtered]`. It works the same as on React Native.
+- The old-data test now uses the same words as RN. The "still changing" note says how things looked at that point. A restore problem comes first in the notes. Once the test is done, it shows just one time. While the test waits, the card shows the restore problem too.
+- Say Buoy can't save the old-data test's note. The test now stops with `not_started`. It does not restore. The app does not reload.
+- The old-data test works more like RN now. The "still changing" note rounds the wait, so 1.5 seconds says 2 s, not 1. A failed test with no report no longer comes back after each restart. A test that can't start no longer wipes out the last saved report. If you start a new test while the old check still runs, the old check stops. Its result can't land on the new test.
+- The old-data test now sends values, like RN. The MCP and Ask Buoy get each old and new value. Buoy hides a value if its name or text looks secret. Keychain values stay hidden. A very big value shows a short note. The card on the phone still shows key names only. After a restart, the MCP gets key names only.
+- Screen reads can't see a column's default now. Each one sits in a `buoy-secret-view`, like the cells. `describe_screen`, `hitTest` and Ask Buoy read it as "Hidden values". They still see the column names. You still see the default on the phone.
+- New Database tool (Beta). Call `BuoyDatabase.registerDatabase("main", url: fileURL)` with a SQLite file. It works with raw sqlite3, GRDB and Core Data. Open DATABASE in the Buoy menu to see tables and rows. You can run one read-only query too. The MCP and Ask Buoy can read it as well. It needs Pro and a dev build. Buoy hides cells that look like passwords or keys. Tap Show hidden to see them on the phone. A query stops after 10 seconds.
+- Swift apps now answer the `hitTest` action. So the MCP's `native_inspect` works on iOS. It also says if Buoy is on top.
+- The old-data test now limits its waits, like RN. Each wait is 60 seconds at most.
+- Buoy starts tucked at the right edge. Only a small grip shows. It stays tucked each time the app opens, until you tap or drag it. After that, it opens the way you left it.
+- No tip shows while Buoy is tucked. The dial does not open by itself before the first touch. The sign-in button waits behind the same grip.
+- Buoy is smaller. Backgrounds are now just Off and Deep Field. A saved pick of an old one loads as Deep Field.
+- Calling `Buoy.start` again no longer adds its listeners twice. A new key still gets used.
+- A console line with a bad byte still shows up. It used to be dropped.
+- Network lets go of a held reply body sooner. This uses less memory.
+- A strange card count from the Bug Links server no longer crashes the app.
+- Big app state no longer freezes Buoy. Trees and diffs show a page of rows at a time. The split diff shows up to 2,000 lines.
+- Network Copy makes its text when you tap Copy. A burst of 25 web calls used to freeze it for 14 seconds. Now it takes 1.2 seconds.
+- Events Copy opens fast with big events. A tap used to take 1 second. Now it takes 0.08 seconds.
+- The edit view shows text over 10 KB as a short preview with a Copy button. You can't type into it. Storage edits on big data used to take 2 seconds. Now they take 0.1 seconds.
+- Desktop and the MCP now see GraphQL errors from Swift apps. A web call shows how many errors came back. It shows if some data came back too. The error words only go with the body.
+- Desktop and the MCP now see the deep link list from Lifecycle. Each link shows how it came in and where the app went. Values in the link stay hidden.
+- Time Machine restores like RN now. A saved scope still holds when you pick items to skip. A whole MMKV instance can be skipped by its name. A restore tells you how many items you skipped. A source you turned off stays as it is, and a reload restore leaves it out. Old MMKV ids in a saved skip list are kept next to the new ones.
+- The old-data test now works from the MCP and Ask Buoy. Use `migrationTest`, `migrationResult` and `migrationDismiss` in Time Machine.
+- Light gray text is now `#8E8E93`. It is easier to read.
+- Network marks a call with GraphQL errors as GQL ERR. It says PARTIAL if some data came back too. The Error filter counts these calls. The detail view lists the errors.
+- Lifecycle has a new card, Links that came in. It shows each link and the screen that came next. Values in the link stay hidden.
+- The `openURL` log now shows only the link's shape. It used to show the whole link.
+- Time Machine has Test old data. It loads old storage and reloads the app. Then a card shows what changed. It lists keys only, never values.
+- Two MMKV keys with a `/` in them no longer mix up in Time Machine. Old points still open.
+- Events has a Sockets source. It shows when a socket opens, closes or has an error. It shows messages Buoy pushed in too. A row never holds the message text.
+- The Render source in Events now says RENDER. It used to say STORAGE.
+- After a relaunch, Desktop gets only the route's shape. A raw path with a secret no longer leaves the phone. Logs show only the shape too.
+- Lifecycle has a new `clearLinks` action. It clears the list of links.
+- The Allow card in Ask Buoy now names what it will tap. It used to just say Tap.
+- After you press Stop, Ask Buoy runs no more calls. No Allow card shows up.
+- Ask Buoy now knows put, write and insert, as in "put zelda into search".
+- Ask Buoy can use a short tool list. It is off unless you turn it on. Set `AskBuoyConfig.toolLayout` to `ProviderToolLayout(layout: "two-level")`. The model gets network, storage and console. It finds the rest with `buoy_list_tools`, `buoy_describe_tool` and `buoy_call_tool`.
+- Ask Buoy tells the model when tools load or leave during a turn. `AskBuoySession` has `setContext` to send new app notes.
+- A plain mock ask keeps the same recipe until its round ends. A mock checks if its list is loaded before it reloads.
+- Ask Buoy chat shows names like `MAX_PARTY_SIZE` as typed. A `_` makes italics only at the start or end of a word.
+
 ## 0.1.17 (beta)
 
 - Pushing a fake message into a socket, or sending one, no longer crashes the app on iOS 18 and older.
@@ -22,6 +78,9 @@
 - The Show Buoy switch on buoy.gg can hide Buoy in all your apps.
 - The first-run hints have a new look. They all use one dark card with a green Got it button.
 - The sign-in card has an Open buoy.gg button above the QR code.
+- You can now sign in to Buoy in a build that has a key. The Pro tab has a Sign in button. The key stays on.
+- The Ask Buoy error card has a Sign in button too. After you sign in, it asks again.
+- If you are signed out, Upgrade to Pro now shows the sign-in card first. Tap See plans for the plans.
 - You can now sign out of a Buoy key on the Pro tab. The key stays off, even when the app starts again. Tap Use the Buoy key again to get it back.
 - If you just paid, you get Pro sooner. When the app starts or comes back, Buoy asks buoy.gg for your plan. It asks once your sign-in is 5 minutes old.
 - If you are signed in but this build needs a paid plan, the button says Plan needed. Tap it, and Buoy checks your plan right away.
