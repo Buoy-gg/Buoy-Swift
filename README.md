@@ -43,17 +43,21 @@ Import it with `import Buoy`. Every tool is part of that one module.
 
 ## Sign in
 
-Sign in from your project folder:
+Open Buoy Desktop on your Mac and sign in. Or run this in any folder:
 
 ```bash
 npx --package=@buoy-gg/core buoy login
 ```
 
-It writes a dev token to `.env.local` as `BUOY_LICENSE_KEY`. Add `BUOY_LICENSE_KEY` to your app's Xcode Run scheme, under Environment Variables. Buoy reads it by itself. Xcode passes it only when it runs the app from that scheme. The token works in dev builds for 30 days.
+Keep Desktop or the MCP open. Then run a Debug build in the iOS Simulator. It gets a dev token by itself. You don't add a key to your Xcode scheme.
+
+Your test apps follow that sign-in. Sign out of Desktop, or run `buoy logout`, and they sign out in about 15 seconds. Sign in as someone else, and they switch to that account. An account key or bot key in `config.licenseKey` stays on.
+
+An iPhone on USB can't ask your Mac for a token. So for a real iPhone, run the same command in your project folder. It writes a dev token to `.env.local` as `BUOY_LICENSE_KEY`. Add `BUOY_LICENSE_KEY` to your app's Xcode Run scheme, under Environment Variables. Buoy reads it by itself. Xcode passes it only when it runs the app from that scheme. The token works in dev builds for 30 days.
 
 TestFlight and QA builds sign in with a code instead. Set `config.signIn = BuoySignInConfig()`. Then add `app:` and your bundle id at [buoy.gg/dashboard/sites](https://buoy.gg/dashboard/sites). Those builds need a Pro or Business plan. `#if DEBUG` leaves Buoy out of them, so use your own flag there.
 
-You can still use your account key. Put it in `BUOY_LICENSE_KEY`, or pass it in with `config.licenseKey`.
+You can still use your account key. Put it in `BUOY_LICENSE_KEY`, or pass it in with `config.licenseKey`. Use a key for CI and other builds where no one can sign in. [Sign in with Buoy](https://buoy.gg/buoy/latest/docs/sign-in) has the rest.
 
 ## SwiftUI setup
 
@@ -138,7 +142,7 @@ Buoy shows on one scene only: the first one it is installed on. Set `config.head
 
 ## Desktop and physical devices
 
-Open [Buoy Desktop](https://github.com/Buoy-gg/Buoy-Desktop/releases/latest) and sign in separately. The default broker URL is `http://localhost:42831`, suitable for the iOS Simulator on the same Mac.
+Open [Buoy Desktop](https://github.com/Buoy-gg/Buoy-Desktop/releases/latest) and sign in. It is the same sign-in as `buoy login`. The default broker URL is `http://localhost:42831`, suitable for the iOS Simulator on the same Mac.
 
 For an iPhone or iPad, point Buoy at the computer's LAN address. The quickest way is a `BUOY_SOCKET_URL` environment variable in your Run scheme, set to the address alone (`192.168.1.20`) or a full URL (`http://192.168.1.20:42831`). Buoy uses it only when `socketURL` is left at its default. To set it in code instead, do so before calling Buoy.start:
 
@@ -192,7 +196,7 @@ Network throttling offers No throttling, Slow (+500 ms), Very slow (+2000 ms), a
 
 ## MCP and interaction
 
-Follow the [MCP setup guide](https://buoy.gg/buoy/latest/docs/mcp) to configure your editor and its process account. MCP data and action tools require Pro. Connect the Swift app, start with device discovery, and inspect the capabilities it advertises.
+Follow the [MCP setup guide](https://buoy.gg/buoy/latest/docs/mcp) to set up your editor. The MCP uses the same sign-in as Desktop and `buoy login`. MCP data and action tools require Pro. Connect the Swift app, start with device discovery, and inspect the capabilities it advertises.
 
 The UIKit interaction adapter supports inspecting and acting on supported UI elements. Coverage depends on the exposed view and accessibility information; verify the result in the app after an action. React Native-only tools and workflows are not automatically available in Swift.
 

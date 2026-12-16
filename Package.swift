@@ -11,8 +11,8 @@ let package = Package(
     targets: [
         .binaryTarget(
             name: "Buoy",
-            url: "https://github.com/Buoy-gg/Buoy-Swift/releases/download/0.1.18/Buoy-0.1.18.xcframework.zip",
-            checksum: "5973f863741c9420deaa70e226158870ebd37db43952da6419203fc482ac4206"
+            url: "https://github.com/Buoy-gg/Buoy-Swift/releases/download/0.1.19/Buoy-0.1.19.xcframework.zip",
+            checksum: "0aeb6457f74ef9357db11197f99550762b6de899479545d585239a1f50c36d39"
         ),
     ]
 )

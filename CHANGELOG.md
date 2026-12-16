@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.1.19 (beta)
+
+- One sign-in for everything. Sign in once on your computer with Buoy Desktop or `buoy login`. Then keep Desktop or the MCP open.
+- You need no key in the Simulator. A Debug build gets a dev token from Desktop or the MCP by itself. You don't add `BUOY_LICENSE_KEY` to your Xcode scheme.
+- A key in code, or a good `BUOY_LICENSE_KEY`, still comes first. If that token ran out, Buoy asks Desktop for a new one.
+- Buoy saves the token in the Keychain. It gets a new one when 25 days are left.
+- A token from `buoy login` with less than 5 days left shows a note: "Your dev token runs out in N days. Open Buoy Desktop, or run buoy login."
+- Your test apps follow the sign-in on your computer. Sign out of Desktop, or run `buoy logout`. Then they sign out in about 15 seconds. Sign in as someone else, and they switch. Sign in again, and Buoy comes back on.
+- An account key or bot key in code stays on. A dev token you pass in code from your env file follows your computer, like any file token.
+- A sign-in inside the app wins. Your computer won't change it.
+- Sign out in the app, and Buoy stops asking your computer. It asks again once you sign in or set a key.
+- A release build never asks.
+- An iPhone on USB or Wi-Fi can't ask your computer. Sign in there with the QR code card, like before. Or run `buoy login` in your app's folder.
+- A sign-in lasts up to a year. Each time you use Buoy, the year starts over.
+
 ## 0.1.18 (beta)
 
 - Big data no longer freezes Buoy's tools.
