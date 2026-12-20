@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.20 (beta)
+
+- Network's Overridden strip shows one row for each rule. It used to fill up when a call ran again and again.
+- Rules that match a request body keep their own row.
+
 ## 0.1.19 (beta)
 
 - One sign-in for everything. Sign in once on your computer with Buoy Desktop or `buoy login`. Then keep Desktop or the MCP open.
