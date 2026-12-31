@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.21 (beta)
+
+- A tap on a button that is off now says so. It presses nothing.
+- If a pop-up covers one of two matches, Buoy picks the one you can reach.
+- A tap on a card no longer presses a button inside it, like Delete. Name the button to press it.
+- Buoy hides more kinds of sign-in tokens, also in text that was cut.
+- Do a few buttons match a tap? Buoy now names the row of each one. If it can't, it gives the spot on the screen.
+- Buoy blocks loose taps that delete, pay, or sign out.
+
 ## 0.1.20 (beta)
 
 - Network's Overridden strip shows one row for each rule. It used to fill up when a call ran again and again.
