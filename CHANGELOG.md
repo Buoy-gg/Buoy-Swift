@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.22 (beta)
+
+- Buoy no longer says "Tapped" when a tap did nothing.
+- A tap on a stepper's + or - now changes the value.
+- A tap on a menu picker now opens the menu.
+- A tap on a table row now picks the row.
+- A tap on a text field now puts the cursor in it.
+- Some things need a real touch. Buoy now says so.
+- You can now tap these by name: an alert's button, one part of a segmented control, and Back. Buoy used to see two of each.
+
 ## 0.1.21 (beta)
 
 - A tap on a button that is off now says so. It presses nothing.
