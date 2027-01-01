@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.23 (beta)
+
+- Ask Buoy no longer taps on a loose match. "Tap cart" used to press "Clear cart". Now every word must fit.
+- Ask Buoy now shows the AI which buttons fit. The AI picks one. To let Buoy tap a clear match by itself, set `controlMatch` to `.local`.
+- Even then, it won't tap a button that says delete, cancel, pay or sign out.
+- It fixes small typos in a short ask. "Go offlne" now works.
+- "Go back" now goes back one screen.
+- Does your app have its own Offline page? "Go to offline" no longer cuts the web.
+
 ## 0.1.22 (beta)
 
 - Buoy no longer says "Tapped" when a tap did nothing.
